@@ -127,6 +127,12 @@ export interface LessonStep {
   minWpm: number;
 }
 
+export interface LessonTeachingPoint {
+  title: string;
+  explanation: string;
+  tip: string;
+}
+
 export interface LessonDefinition {
   id: string;
   title: string;
@@ -143,6 +149,7 @@ export interface LessonDefinition {
   estimatedMinutes: number;
   description: string;
   objective: string;
+  teaching?: LessonTeachingPoint[];
   focusKeys: string[];
   steps: LessonStep[];
 }
