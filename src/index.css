@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-brand-navy: #101b3d;
+  --color-deep-navy: #0b1228;
+  --color-royal-blue: #3157d5;
+  --color-electric-cyan: #26c6da;
+  --color-mint: #35c99a;
+  --color-warm-amber: #ffb547;
+  --color-soft-lavender: #8b83f6;
+  --color-danger: #e45b68;
+  --color-bg-main: #f5f7fc;
+  --color-surface: #ffffff;
+  --color-border: #e4e9f2;
+  --color-text-main: #18233f;
+  --color-text-muted: #5b657c;
+  --color-dark-surface: #172344;
+}
+
+.dark {
+  --color-bg-main: #0b1228;
+  --color-surface: #172344;
+  --color-border: #2a375e;
+  --color-text-main: #f3f6ff;
+  --color-text-muted: #a4aac7;
+}
+
+html {
+  font-family: "Plus Jakarta Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  background-color: var(--color-bg-main);
+  color: var(--color-text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: "Manrope", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans SC", "Noto Sans JP", system-ui, sans-serif;
+  text-wrap: balance;
+}
+
+.font-mono-num {
+  font-family: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+html.large-text {
+  font-size: 18px;
+}
+
+html.high-contrast {
+  --color-border: #101b3d;
+  --color-text-muted: #18233f;
+}
+
+html.dark.high-contrast {
+  --color-border: #9fb0e3;
+  --color-text-muted: #e6ecff;
+}
+
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Official Google Sign-In Material Button styling */
+.gsi-material-button {
+  user-select: none;
+  background-color: #ffffff;
+  border: 1px solid #747775;
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", Roboto, arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  height: 44px;
+  padding: 0 16px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.25);
+  background-color: #f8f9fa;
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

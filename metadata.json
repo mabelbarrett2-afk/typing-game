@@ -1,0 +1,6 @@
+{
+  "name": "GlobalType Academy",
+  "description": "Free international typing-learning platform with structured lessons, practice, timed tests, progress analytics, Google Drive backup, and seven 3D typing games.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

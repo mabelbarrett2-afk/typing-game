@@ -1,0 +1,44 @@
+{
+  "html_screens": 60,
+  "variant_folders": 60,
+  "unique_screen_names": 30,
+  "complete_desktop_mobile_pairs": true,
+  "default_lang_ltr": 60,
+  "img_references": 34,
+  "external_aida_image_refs": 0,
+  "remaining_base64_image_refs": 0,
+  "missing_local_image_refs": 0,
+  "components": {
+    "card.html": [
+      "card-elevated",
+      "card-action",
+      "card-interactive",
+      "card-interactive-2"
+    ],
+    "typography.html": [
+      "typography-display",
+      "typography-body",
+      "typography-label"
+    ],
+    "button.html": [
+      "button-primary",
+      "button-icon",
+      "button-with-icon"
+    ],
+    "badge.html": [
+      "badge-numeric",
+      "badge-dot"
+    ]
+  },
+  "asset_files": [
+    "60-second-typing-challenge.svg",
+    "falling-words.svg",
+    "keyboard-hero.png",
+    "typing-adventure.svg",
+    "typing-car-racing.svg",
+    "typing-rhythm.svg",
+    "typing-space-shooter.svg",
+    "typing-subway-runner.svg"
+  ],
+  "missing_pairs": []
+}
