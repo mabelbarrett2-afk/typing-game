@@ -386,6 +386,40 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
         st.entities = updatedEntities;
       }
 
+      if (gameId === 'adventure') {
+        const updatedEntities: LiveGameState['entities'] = [];
+        let gateWasMissed = false;
+        for (const ent of st.entities) {
+          const nextZ = ent.z + 0.34;
+          if (ent.kind === 'gate' && nextZ >= 2.6) {
+            gateWasMissed = true;
+            continue;
+          }
+          if (nextZ > 3.2) continue;
+          updatedEntities.push({ ...ent, z: nextZ });
+        }
+
+        if (gateWasMissed) {
+          soundService.playImpact(settings.soundEffectsEnabled);
+          setMissedCount((m) => m + 1);
+          setCombo(0);
+          setStatusMessage('Rune gate passed! Type the next phrase before it reaches you.');
+          setLives((lv) => {
+            const nextLv = lv - 1;
+            if (nextLv <= 0) void finishRef.current('lives-lost');
+            return nextLv;
+          });
+          const nextPrompt = pickWord(GAME_WORD_BANKS.medium);
+          setCurrentPrompt(nextPrompt);
+          st.entities = [
+            { id: `adv-g-${Date.now()}`, word: '', x: 0, y: 0, z: -12, kind: 'gate' },
+            { id: `adv-c-${Date.now()}`, word: '', x: 0, y: 1.1, z: -12, kind: 'coin' },
+          ];
+        } else {
+          st.entities = updatedEntities;
+        }
+      }
+
       if (gameId === 'falling-words' || gameId === 'space-shooter') {
         const speed = gameId === 'falling-words' ? 0.28 : 0.32;
         const limitZ = gameId === 'falling-words' ? 2.4 : 2.2;
