@@ -130,6 +130,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 5,
     description: 'Use opposite-hand Shift timing for crisp capital letters without pausing.',
     objective: 'Coordinate left and right Shift keys smoothly for proper nouns and sentence starts.',
+    teaching: [
+      { title: 'Use the opposite Shift key', explanation: 'To type a capital with your left hand, hold the right Shift key. To type a capital with your right hand, hold the left Shift key. Press and release Shift while striking the letter.', tip: 'Keep the non-typing hand ready on the home row.' },
+      { title: 'Capitalize sentences and names', explanation: 'Capitalize the first word of a sentence and proper names such as people, cities, and countries. Release Shift immediately after the capital letter.', tip: 'Avoid holding Caps Lock for ordinary sentence typing.' },
+    ],
     focusKeys: ['Shift', 'A', 'G', 'T', 'M'],
     steps: [
       {
@@ -156,6 +160,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 6,
     description: 'Reach top-row digits 0 through 9 confidently for dates, scores, and data.',
     objective: 'Type numeric sequences accurately without glancing down at the number row.',
+    teaching: [
+      { title: 'Reach to the number row', explanation: 'Keep your fingers near their home positions and reach upward to the number row with the assigned finger. Return to the home row after each reach.', tip: 'Learn short groups first, such as 123, 456, and 7890.' },
+      { title: 'Use numbers in context', explanation: 'Practice dates, times, scores, and percentages so you learn to switch between letters, spaces, and digits without losing your place.', tip: 'Use Shift only when you need the symbol printed above a number.' },
+    ],
     focusKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
     steps: [
       {
@@ -182,6 +190,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 6,
     description: 'Build confidence with commas, periods, colons, quotes, and question marks.',
     objective: 'Integrate natural punctuation marks into full sentences without breaking rhythm.',
+    teaching: [
+      { title: 'Learn punctuation positions', explanation: 'Find comma, period, semicolon, apostrophe, quotation, and question-mark keys on your keyboard. Many shifted symbols require holding Shift with the matching key.', tip: 'Use the keyboard visualizer to confirm the key before practicing.' },
+      { title: 'Keep sentence spacing natural', explanation: 'Usually type one space after a comma or period before the next word. Do not add spaces before punctuation marks.', tip: 'Read the sentence as you type so punctuation follows the meaning.' },
+    ],
     focusKeys: [',', '.', ';', ':', '?', '!', '"'],
     steps: [
       {
@@ -201,6 +213,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 5,
     description: 'Accelerate recognition of everyday English words as whole finger patterns.',
     objective: 'Read ahead one word while typing common combinations effortlessly.',
+    teaching: [
+      { title: 'Recognize word shapes', explanation: 'Practice frequent words as complete patterns rather than stopping to think about each letter. Keep your eyes slightly ahead of the word you are typing.', tip: 'Start with short words such as the, and, you, that, this, and with.' },
+      { title: 'Build smooth transitions', explanation: 'Connect common pairs such as in the, for the, and with you. Aim for even rhythm instead of sudden bursts of speed.', tip: 'If accuracy drops, slow down until the pattern feels controlled.' },
+    ],
     focusKeys: ['T', 'H', 'E', 'A', 'N', 'D', 'I', 'O'],
     steps: [
       {
@@ -227,6 +243,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 7,
     description: 'Sustain high speed and 95%+ accuracy across multi-clause sentences.',
     objective: 'Maintain even pacing, punctuation precision, and calm recovery from errors.',
+    teaching: [
+      { title: 'Read a phrase ahead', explanation: 'Scan a few words ahead while your fingers type the current phrase. This helps your brain prepare upcoming letters and punctuation.', tip: 'Keep your eyes on the text, not on your hands.' },
+      { title: 'Recover without rushing', explanation: 'When you make an error, correct it calmly and resume the sentence at a steady pace. Accuracy and consistent rhythm matter more than a short speed burst.', tip: 'Use the progress and accuracy results to choose a realistic next target.' },
+    ],
     focusKeys: ['Space', 'Shift', ',', '.'],
     steps: [
       {
