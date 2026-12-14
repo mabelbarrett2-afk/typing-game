@@ -386,6 +386,40 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
         st.entities = updatedEntities;
       }
 
+      if (gameId === 'adventure') {
+        const updatedEntities: LiveGameState['entities'] = [];
+        let gateWasMissed = false;
+        for (const ent of st.entities) {
+          const nextZ = ent.z + 0.34;
+          if (ent.kind === 'gate' && nextZ >= 2.6) {
+            gateWasMissed = true;
+            continue;
+          }
+          if (nextZ > 3.2) continue;
+          updatedEntities.push({ ...ent, z: nextZ });
+        }
+
+        if (gateWasMissed) {
+          soundService.playImpact(settings.soundEffectsEnabled);
+          setMissedCount((m) => m + 1);
+          setCombo(0);
+          setStatusMessage('Rune gate passed! Type the next phrase before it reaches you.');
+          setLives((lv) => {
+            const nextLv = lv - 1;
+            if (nextLv <= 0) void finishRef.current('lives-lost');
+            return nextLv;
+          });
+          const nextPrompt = pickWord(GAME_WORD_BANKS.medium);
+          setCurrentPrompt(nextPrompt);
+          st.entities = [
+            { id: `adv-g-${Date.now()}`, word: '', x: 0, y: 0, z: -12, kind: 'gate' },
+            { id: `adv-c-${Date.now()}`, word: '', x: 0, y: 1.1, z: -12, kind: 'coin' },
+          ];
+        } else {
+          st.entities = updatedEntities;
+        }
+      }
+
       if (gameId === 'falling-words' || gameId === 'space-shooter') {
         const speed = gameId === 'falling-words' ? 0.28 : 0.32;
         const limitZ = gameId === 'falling-words' ? 2.4 : 2.2;
@@ -577,8 +611,11 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
     const clean = value.trimStart();
     setTypedInput(clean);
 
-    if (clean.length > 0) {
-      setTotalTypedChars((t) => t + 1);
+    const newlyEnteredChars = clean.startsWith(typedInput)
+      ? clean.length - typedInput.length
+      : clean.length;
+    if (newlyEnteredChars > 0) {
+      setTotalTypedChars((t) => t + newlyEnteredChars);
     }
 
     const lower = clean.toLowerCase();
@@ -996,6 +1033,21 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
               autoCorrect="off"
               className="w-full rounded-xl bg-[#0B1228] border-2 border-[#3157D5] focus:border-[#26C6DA] px-4 py-2.5 text-base font-mono-num text-white outline-none"
             />
+            {gameId === 'subway-runner' && (
+              <div className="grid grid-cols-5 gap-1.5" aria-label="Touch controls">
+                {(['LEFT', 'RIGHT', 'JUMP', 'SLIDE', 'BOOST'] as const).map((command) => (
+                  <button
+                    key={command}
+                    type="button"
+                    onClick={() => executeSubwayAction(command)}
+                    className="min-h-10 rounded-lg border border-[#3B4569] bg-[#172344] px-1.5 py-2 text-[10px] sm:text-xs font-bold text-white active:scale-95 hover:border-[#26C6DA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#26C6DA]"
+                    aria-label={command === 'LEFT' ? 'Move left' : command === 'RIGHT' ? 'Move right' : command.toLowerCase()}
+                  >
+                    {command}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

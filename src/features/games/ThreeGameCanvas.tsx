@@ -326,7 +326,8 @@ export function ThreeGameCanvas({
     function spawnBurst(x: number, y: number, z: number, hexColor: number, count = 16) {
       _particleColor.setHex(hexColor);
       for (let i = 0; i < count; i++) {
-        const p = particles[particleCursor];
+        const particleIndex = particleCursor;
+        const p = particles[particleIndex];
         particleCursor = (particleCursor + 1) % PARTICLE_POOL;
         p.active = true;
         p.life = 0;
@@ -340,7 +341,7 @@ export function ThreeGameCanvas({
         p.vy = 1.2 + Math.random() * 4.5;
         p.vz = Math.sin(angle) * speed;
         p.scale = 0.7 + Math.random() * 0.9;
-        particleMesh.setColorAt(particleCursor, _particleColor);
+        particleMesh.setColorAt(particleIndex, _particleColor);
       }
       if (particleMesh.instanceColor) particleMesh.instanceColor.needsUpdate = true;
     }
@@ -733,11 +734,11 @@ export function ThreeGameCanvas({
         if (!activeIds.has(id)) {
           const prev = prevEntities.get(id);
           if (prev && st.active) {
-            if (gameId === 'space-shooter' && prev.z < 1.9) {
+            if (gameId === 'space-shooter') {
               spawnLaser(starfighter.muzzleLeft, prev.x, prev.y, prev.z);
               spawnLaser(starfighter.muzzleRight, prev.x, prev.y, prev.z);
               spawnBurst(prev.x, prev.y, prev.z, 0x26c6da, 18);
-            } else if (gameId === 'falling-words' && prev.z < 2.1) {
+            } else if (gameId === 'falling-words') {
               spawnLaser(turret.muzzleLeft, prev.x, prev.y, prev.z);
               spawnLaser(turret.muzzleRight, prev.x, prev.y, prev.z);
               spawnBurst(prev.x, prev.y, prev.z, 0x35c99a, 18);

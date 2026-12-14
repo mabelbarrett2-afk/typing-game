@@ -638,6 +638,25 @@ export function LessonOverviewPage() {
               )}
             </div>
 
+            {lesson.teaching && lesson.teaching.length > 0 && (
+              <section className="rounded-2xl border border-[#DCE5F5] dark:border-[#3B4569] bg-[#F5F8FF] dark:bg-[#101B3D] p-5 sm:p-6 space-y-4" aria-labelledby="lesson-guide-title">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#3157D5] dark:text-[#26C6DA]">Beginner guide</p>
+                  <h2 id="lesson-guide-title" className="text-lg font-bold text-[#101B3D] dark:text-white mt-1">Learn the technique first</h2>
+                  <p className="text-sm text-[#5B657C] dark:text-[#A4AAC7] mt-1">Read these instructions, then use the keyboard guide and exercises below.</p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {lesson.teaching.map((point, index) => (
+                    <article key={point.title} className="rounded-xl bg-white dark:bg-[#172344] border border-[#E4E9F2] dark:border-[#3B4569] p-4 space-y-2">
+                      <h3 className="text-sm font-bold text-[#18233F] dark:text-white">{index + 1}. {point.title}</h3>
+                      <p className="text-sm leading-relaxed text-[#5B657C] dark:text-[#A4AAC7]">{point.explanation}</p>
+                      <p className="text-xs leading-relaxed font-semibold text-[#1F8A66] dark:text-[#35C99A]">Tip: {point.tip}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
             <KeyboardVisualizer focusKeys={lesson.focusKeys} />
 
             <div className="space-y-3">
