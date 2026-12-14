@@ -734,11 +734,11 @@ export function ThreeGameCanvas({
         if (!activeIds.has(id)) {
           const prev = prevEntities.get(id);
           if (prev && st.active) {
-            if (gameId === 'space-shooter' && prev.z < 1.9) {
+            if (gameId === 'space-shooter') {
               spawnLaser(starfighter.muzzleLeft, prev.x, prev.y, prev.z);
               spawnLaser(starfighter.muzzleRight, prev.x, prev.y, prev.z);
               spawnBurst(prev.x, prev.y, prev.z, 0x26c6da, 18);
-            } else if (gameId === 'falling-words' && prev.z < 2.1) {
+            } else if (gameId === 'falling-words') {
               spawnLaser(turret.muzzleLeft, prev.x, prev.y, prev.z);
               spawnLaser(turret.muzzleRight, prev.x, prev.y, prev.z);
               spawnBurst(prev.x, prev.y, prev.z, 0x35c99a, 18);
