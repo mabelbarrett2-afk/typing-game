@@ -9,6 +9,11 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 4,
     description: 'Build finger anchors on A S D F and J K L ; without looking down.',
     objective: 'Develop reliable home-row finger placement and steady alternating rhythm.',
+    teaching: [
+      { title: 'Sit comfortably', explanation: 'Sit upright, relax your shoulders, keep your elbows near your sides, and let your wrists stay straight. Keep both feet supported.', tip: 'Use short practice sessions. Stop and rest if your hands feel strained.' },
+      { title: 'Find the home row', explanation: 'Place your left little, ring, middle, and index fingers on A, S, D, F. Place your right index, middle, ring, and little fingers on J, K, L, and semicolon. Your thumbs rest lightly near the space bar.', tip: 'Feel the small raised bumps on F and J. They help you return to the correct position without looking.' },
+      { title: 'Use the correct fingers', explanation: 'Each finger has a home key. Move only the finger needed for a key, then return it to its home position. Keep your hands relaxed instead of stretching or lifting them.', tip: 'Accuracy comes before speed. Look at the screen, not your keyboard.' },
+    ],
     focusKeys: ['A', 'S', 'D', 'F', 'J', 'K', 'L', ';'],
     steps: [
       {
@@ -35,6 +40,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 4,
     description: 'Extend index fingers inward smoothly to hit G and H and snap back.',
     objective: 'Control index-finger reaches to G and H while keeping wrists neutral.',
+    teaching: [
+      { title: 'Reach to G with the left index finger', explanation: 'Keep your other left fingers resting on A, S, and D. Move the left index finger one key to the right from F to G, then return it to F.', tip: 'Do not slide your whole hand across the keyboard.' },
+      { title: 'Reach to H with the right index finger', explanation: 'Keep your right middle, ring, and little fingers on K, L, and semicolon. Move your right index finger from J to H, then return to J.', tip: 'Practice F-G-F and J-H-J slowly before typing words.' },
+    ],
     focusKeys: ['F', 'G', 'H', 'J'],
     steps: [
       {
@@ -61,6 +70,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 5,
     description: 'Master E, I, U, O, and R transitions back to the home row.',
     objective: 'Connect top-row vowels cleanly with home-row consonants.',
+    teaching: [
+      { title: 'Reach upward, then return', explanation: 'The top row sits above the home row. Move the assigned finger upward to its key and bring it back to its home key. Keep your wrists relaxed and avoid looking down.', tip: 'For example, the left middle finger reaches from D to E; the right middle finger reaches from K to I.' },
+      { title: 'Learn the finger zones', explanation: 'Left little finger covers Q and A; left ring finger W and S; left middle finger E and D; left index finger covers R, T, F, G. The right hand mirrors these zones across Y, U, I, O, P and the home row.', tip: 'Use the keyboard guide on screen to check which finger should move.' },
+    ],
     focusKeys: ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
     steps: [
       {
@@ -87,6 +100,10 @@ export const LESSONS: LessonDefinition[] = [
     estimatedMinutes: 5,
     description: 'Practice lower-row downward reaches for Z, X, C, V, B, N, and M.',
     objective: 'Keep palm posture steady while typing bottom-row letters accurately.',
+    teaching: [
+      { title: 'Reach down without dropping your wrists', explanation: 'The bottom row is below the home row. Move the assigned finger down to the key and return to its home position. Avoid bending your wrists sharply or moving your whole hand.', tip: 'The left index finger reaches V and B; the right index finger reaches N and M.' },
+      { title: 'Build a steady pattern', explanation: 'Start with short groups such as F-V-F and J-N-J. Add other bottom-row letters only when each reach feels controlled.', tip: 'Slow, correct repetitions build reliable muscle memory faster than rushed mistakes.' },
+    ],
     focusKeys: ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
     steps: [
       {
