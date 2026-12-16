@@ -166,6 +166,7 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
       progressSteps: 0,
       rhythmPhase: 0,
       burstToken: 0,
+      shotToken: 0,
     };
 
     if (gameId === 'subway-runner') {
@@ -226,7 +227,7 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
         };
       } else if (gameId === 'space-shooter') {
         gameSpecific = {
-          wave: Math.max(1, Math.floor(clearedCount / 4) + 1),
+          wave: Math.max(1, Math.floor(clearedCount / 5) + 1),
           enemiesCleared: clearedCount,
           enemiesMissed: missedCount,
           shieldsRemaining: lives,
