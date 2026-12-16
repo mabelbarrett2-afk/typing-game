@@ -288,10 +288,17 @@ export function LanguageSettingsPage() {
               <option value="qwerty">QWERTY (International Standard)</option>
               <option value="azerty">AZERTY</option>
               <option value="qwertz">QWERTZ</option>
-              <option value="phonetic">Phonetic (Urdu / Arabic / Hindi)</option>
+              <option value="phonetic">Urdu Phonetic (CRULP v1.1)</option>
             </select>
           </div>
         </div>
+
+        {settings.contentLanguage === 'ur' && (
+          <p className="text-xs leading-relaxed text-[#5B657C] dark:text-[#A4AAC7]">
+            Urdu Phonetic guide uses the CRULP key map. Enable the same Urdu input layout in Windows and press Win + Space to switch languages; this website cannot change your operating-system input method.
+            {' '}<a href="https://www.cle.org.pk/software/localization/keyboards/CLEphonetickbv1.2.html" target="_blank" rel="noreferrer" className="font-semibold text-[#3157D5] underline dark:text-[#6A89FF]">Official CRULP installation guide</a>.
+          </p>
+        )}
 
         <div
           dir={contentMeta.dir}
