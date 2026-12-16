@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { KeyboardVisualizer } from '../components/KeyboardVisualizer';
 import { TypingEngineView, type TypingCompletionPayload } from '../components/TypingEngineView';
 import type {
+  AppSettings,
   LanguageCode,
   PracticeDifficulty,
   PracticeMode,
