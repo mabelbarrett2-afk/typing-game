@@ -47,7 +47,7 @@ export const GAMES: GameDefinition[] = [
     artwork: 'space-shooter',
     controlsDesktop: 'Type an enemy word one letter at a time · Each correct letter fires a laser · Complete the word to destroy the ship · Esc to pause',
     controlsMobile: 'Tap an enemy ship to lock it, then type its word in the console · Complete the word to destroy it',
-    durationSeconds: 90,
+    durationSeconds: 120,
   },
   {
     id: 'adventure',
