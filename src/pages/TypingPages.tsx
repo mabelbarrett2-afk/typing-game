@@ -174,7 +174,8 @@ export function PracticeWorkspacePage() {
             <label htmlFor="practice-keyboard-layout" className="text-xs font-semibold text-[#5B657C] dark:text-[#A4AAC7]">Keyboard:</label>
             <select
               id="practice-keyboard-layout"
-              value={settings.keyboardLayout}
+              value={contentLang === 'ur' ? 'phonetic' : settings.keyboardLayout}
+              disabled={contentLang === 'ur'}
               onChange={(e) => updateSettings({ keyboardLayout: e.target.value as AppSettings['keyboardLayout'] })}
               className="rounded-xl border border-[#E4E9F2] bg-[#F5F7FC] px-3 py-2 text-xs font-semibold dark:border-[#3B4569] dark:bg-[#0B1228]"
             >
