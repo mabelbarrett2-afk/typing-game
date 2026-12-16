@@ -181,7 +181,7 @@ export function PracticeWorkspacePage() {
               <option value="qwerty">QWERTY</option>
               <option value="azerty">AZERTY</option>
               <option value="qwertz">QWERTZ</option>
-              <option value="phonetic">Urdu Phonetic (CRULP 1.1)</option>
+              <option value="phonetic">Urdu Phonetic (CRULP v1.2)</option>
             </select>
           </div>
         </div>
