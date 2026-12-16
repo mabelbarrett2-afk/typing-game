@@ -44,6 +44,8 @@ export interface LiveGameState {
   progressSteps: number;
   rhythmPhase: number; // 0..1 beat progress
   burstToken?: number;
+  shotToken?: number;
+  shotTargetId?: string;
 }
 
 interface ThreeGameCanvasProps {
@@ -346,6 +348,7 @@ export function ThreeGameCanvas({
     }
 
     const laserPool: LaserBeam[] = [];
+    let lastShotSeen = 0;
     const laserGeo = new THREE.CylinderGeometry(0.055, 0.055, 1, 6);
     const laserMat = new THREE.MeshBasicMaterial({
       color: 0x26c6da,
@@ -727,16 +730,33 @@ export function ThreeGameCanvas({
         camera.updateProjectionMatrix();
       }
 
+      // Fire a pair of 3D laser bolts for every newly typed correct character.
+      const shotToken = st.shotToken ?? 0;
+      if (gameId === 'space-shooter' && shotToken < lastShotSeen) {
+        lastShotSeen = shotToken;
+      }
+      const pendingShots = Math.min(6, Math.max(0, shotToken - lastShotSeen));
+      if (gameId === 'space-shooter' && pendingShots > 0) {
+        const target = st.entities.find((entity) => entity.id === st.shotTargetId);
+        if (target) {
+          for (let shot = 0; shot < pendingShots; shot++) {
+            spawnLaser(starfighter.muzzleLeft, target.x, target.y, target.z);
+            spawnLaser(starfighter.muzzleRight, target.x, target.y, target.z);
+          }
+        }
+        lastShotSeen = shotToken;
+      }
+
       // Detect cleared targets & trigger 3D lasers + particle explosions
       const activeIds = new Set(st.entities.map((e) => e.id));
       for (const [id, mesh] of entityMeshes.entries()) {
         if (!activeIds.has(id)) {
           const prev = prevEntities.get(id);
           if (prev && st.active) {
-            if (gameId === 'space-shooter' && prev.z < 1.9) {
+            if (gameId === 'space-shooter') {
               spawnLaser(starfighter.muzzleLeft, prev.x, prev.y, prev.z);
               spawnLaser(starfighter.muzzleRight, prev.x, prev.y, prev.z);
-              spawnBurst(prev.x, prev.y, prev.z, 0x26c6da, 18);
+              spawnBurst(prev.x, prev.y, prev.z, 0x26c6da, 24);
             } else if (gameId === 'falling-words' && prev.z < 2.1) {
               spawnLaser(turret.muzzleLeft, prev.x, prev.y, prev.z);
               spawnLaser(turret.muzzleRight, prev.x, prev.y, prev.z);
@@ -787,6 +807,15 @@ export function ThreeGameCanvas({
           mesh.rotation.y += dt * 1.9 * motionScale;
         }
 
+        if (gameId === 'space-shooter' && ent.kind === 'enemy' && mesh.children[0] instanceof THREE.Mesh) {
+          const coreMaterial = mesh.children[0].material;
+          if (coreMaterial instanceof THREE.MeshStandardMaterial) {
+            coreMaterial.color.setHex(ent.locked ? 0x26c6da : 0xe45b68);
+            coreMaterial.emissive.setHex(ent.locked ? 0x26c6da : 0x7b1422);
+            coreMaterial.emissiveIntensity = ent.locked ? 1.15 : 0.48;
+          }
+        }
+
         if (ent.word) {
           _scratchVec.set(ent.x, ent.y + 0.95, ent.z);
           _scratchVec.project(camera);
@@ -795,7 +824,11 @@ export function ThreeGameCanvas({
             const py = (-_scratchVec.y * 0.5 + 0.5) * canvasH;
             const lowerWord = ent.word.toLowerCase();
             const matchedPrefix =
-              currentTyped.length > 0 && lowerWord.startsWith(currentTyped) ? currentTyped.length : 0;
+              currentTyped.length > 0 &&
+              lowerWord.startsWith(currentTyped) &&
+              (gameId !== 'space-shooter' || Boolean(ent.locked))
+                ? currentTyped.length
+                : 0;
             projected.push({
               id: ent.id,
               word: ent.word,

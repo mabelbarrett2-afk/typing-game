@@ -34,23 +34,23 @@ export function GamingZoneHubPage() {
       {/* Featured Banner */}
       <div className="rounded-2xl bg-[#172344] border border-[#2A375E] p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-7 space-y-3">
-          <p className="text-xs font-semibold text-[#FFB547]">Featured 3D Challenge</p>
-          <h2 className="text-2xl font-bold">Typing Car Racing</h2>
+          <p className="text-xs font-semibold text-[#FFB547]">Featured Arcade Typing Challenge</p>
+          <h2 className="text-2xl font-bold">Typing Space Shooter</h2>
           <p className="text-sm text-[#A4AAC7]">
-            Accelerate down a 3D night track by typing clean word prompts, build streaks to charge Nitro, and outpace your rival.
+            Lock onto incoming enemy ships and type each word one letter at a time. Every correct letter fires a 3D laser; finish the word to destroy the ship and survive faster waves.
           </p>
           <div className="pt-1">
             <Link
-              to="/games/car-racing"
+              to="/games/space-shooter"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3157D5] hover:bg-[#2646b3] text-white text-sm font-semibold"
             >
               <Play className="w-4 h-4" />
-              <span>Play Featured Game</span>
+              <span>Play Space Shooter</span>
             </Link>
           </div>
         </div>
         <div className="lg:col-span-5">
-          <GameArtwork gameId="car-racing" className="w-full h-44 rounded-xl border border-[#2A375E]" />
+          <GameArtwork gameId="space-shooter" className="w-full h-44 rounded-xl border border-[#2A375E]" />
         </div>
       </div>
 

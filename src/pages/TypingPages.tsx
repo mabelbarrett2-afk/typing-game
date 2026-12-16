@@ -7,8 +7,10 @@ import { getTypingSession } from '../services/storage';
 import { analyzeWeakKeys } from '../services/typing';
 import { AdSlot } from '../components/AdSlot';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { KeyboardVisualizer } from '../components/KeyboardVisualizer';
 import { TypingEngineView, type TypingCompletionPayload } from '../components/TypingEngineView';
 import type {
+  AppSettings,
   LanguageCode,
   PracticeDifficulty,
   PracticeMode,
@@ -18,13 +20,14 @@ import type {
 
 /* Screen 07: Typing Practice Workspace (/practice) */
 export function PracticeWorkspacePage() {
-  const { settings, recordTypingSession, tr } = useApp();
+  const { settings, updateSettings, recordTypingSession, tr } = useApp();
   const [mode, setMode] = useState<PracticeMode>(settings.defaultPracticeMode);
   const [difficulty, setDifficulty] = useState<PracticeDifficulty>('medium');
   const [contentLang, setContentLang] = useState<LanguageCode>(settings.contentLanguage);
   const [prompt, setPrompt] = useState(() => getPromptText(settings.contentLanguage, settings.defaultPracticeMode, 'medium'));
   const [lastResult, setLastResult] = useState<TypingCompletionPayload | null>(null);
   const [savedFlag, setSavedFlag] = useState<boolean | null>(null);
+  const [activeKey, setActiveKey] = useState<string | undefined>(undefined);
 
   const regeneratePrompt = (
     nextLang = contentLang,
@@ -158,7 +161,47 @@ export function PracticeWorkspacePage() {
         contentDir={contentMeta.dir}
         modeLabel={`${mode} · ${difficulty} · ${contentMeta.englishName} (${contentMeta.dir.toUpperCase()})`}
         onComplete={handleComplete}
+        onActiveKeyChange={setActiveKey}
       />
+
+      <section className="rounded-2xl border border-[#E4E9F2] bg-white p-4 dark:border-[#2A375E] dark:bg-[#172344] space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[#101B3D] dark:text-white">Live Keyboard &amp; Finger Guide</h2>
+            <p className="text-xs text-[#5B657C] dark:text-[#A4AAC7]">Follow the highlighted key and the glowing finger. Keep your eyes on the screen.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="practice-keyboard-layout" className="text-xs font-semibold text-[#5B657C] dark:text-[#A4AAC7]">Keyboard:</label>
+            <select
+              id="practice-keyboard-layout"
+              value={contentLang === 'ur' ? 'phonetic' : settings.keyboardLayout}
+              disabled={contentLang === 'ur'}
+              onChange={(e) => updateSettings({ keyboardLayout: e.target.value as AppSettings['keyboardLayout'] })}
+              className="rounded-xl border border-[#E4E9F2] bg-[#F5F7FC] px-3 py-2 text-xs font-semibold dark:border-[#3B4569] dark:bg-[#0B1228]"
+            >
+              <option value="qwerty">QWERTY</option>
+              <option value="azerty">AZERTY</option>
+              <option value="qwertz">QWERTZ</option>
+              <option value="phonetic">Urdu Phonetic (CRULP v1.2)</option>
+            </select>
+          </div>
+        </div>
+        <KeyboardVisualizer
+          activeKey={activeKey}
+          keyboardLayout={settings.keyboardLayout}
+          language={contentLang}
+          showHands
+        />
+        {contentLang === 'ur' ? (
+          <p className="rounded-xl bg-[#EEF0FF] px-3 py-2.5 text-xs leading-relaxed text-[#263A83] dark:bg-[#242F51] dark:text-[#D8E0FF]">
+            Urdu ke liye Windows mein Urdu Phonetic (CRULP) keyboard enable karein aur Win + Space se switch karein. Website aap ke device ka input language khud switch nahi kar sakti.
+          </p>
+        ) : (contentLang === 'ar' || contentLang === 'hi' || contentLang === 'zh' || contentLang === 'ja') ? (
+          <p className="text-xs leading-relaxed text-[#5B657C] dark:text-[#A4AAC7]">
+            Is script ki typing aap ke device ke installed input method/IME se hoti hai. Yeh guide physical keyboard aur finger placement dikhati hai; har IME ke character-composition steps alag ho sakte hain.
+          </p>
+        ) : null}
+      </section>
 
       {lastResult && (
         <div className="rounded-2xl bg-white dark:bg-[#172344] border border-[#35C99A] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
