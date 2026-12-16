@@ -20,7 +20,7 @@ interface KeyDefinition {
 
 const KEY_ROWS: KeyDefinition[][] = [
   [
-    { code: 'Digit1', label: '1' }, { code: 'Digit2', label: '2' },
+    { code: 'Backquote', label: '`' }, { code: 'Digit1', label: '1' }, { code: 'Digit2', label: '2' },
     { code: 'Digit3', label: '3' }, { code: 'Digit4', label: '4' },
     { code: 'Digit5', label: '5' }, { code: 'Digit6', label: '6' },
     { code: 'Digit7', label: '7' }, { code: 'Digit8', label: '8' },
@@ -61,7 +61,7 @@ const KEY_ROWS: KeyDefinition[][] = [
 
 const URDU_BASE: Record<string, string> = {
   Digit1: '۱', Digit2: '۲', Digit3: '۳', Digit4: '۴', Digit5: '۵',
-  Digit6: '۶', Digit7: '۷', Digit8: '۸', Digit9: '۹', Digit0: '۰',
+  Digit6: '۶', Digit7: '<', Digit8: '^', Digit9: '۹', Digit0: '۰',
   KeyQ: 'ق', KeyW: 'و', KeyE: 'ع', KeyR: 'ر', KeyT: 'ت',
   KeyY: 'ے', KeyU: 'ء', KeyI: 'ی', KeyO: 'ہ', KeyP: 'پ',
   KeyA: 'ا', KeyS: 'س', KeyD: 'د', KeyF: 'ف', KeyG: 'گ',
@@ -71,11 +71,16 @@ const URDU_BASE: Record<string, string> = {
 };
 
 const URDU_SHIFT: Record<string, string> = {
-  KeyR: 'ڑ', KeyT: 'ٹ', KeyU: 'ع', KeyO: 'ۓ',
+  Backquote: 'و',
+  KeyQ: '\u0652', KeyW: '\u0651', KeyE: '\u0670',
+  KeyR: 'ڑ', KeyT: 'ٹ', KeyY: '\u064e', KeyU: 'ئ',
+  KeyI: '\u0650', KeyO: '\u06c3', KeyP: '\u064f',
   KeyA: 'آ', KeyS: 'ص', KeyD: 'ڈ', KeyG: 'غ',
-  KeyH: 'ھ', KeyJ: 'ض', KeyK: 'خ',
+  KeyH: 'ھ', KeyJ: 'ض', KeyK: 'خ', KeyL: '@',
+  Semicolon: ':', Quote: '"',
   KeyZ: 'ذ', KeyX: 'ژ', KeyC: 'ث', KeyV: 'ظ',
-  KeyN: 'ں', Slash: '؟',
+  KeyN: '\u068a', KeyM: '\u0658',
+  Comma: '\u066b', Period: '.', Slash: '؟',
 };
 
 const AZERTY_LABELS: Record<string, string> = {
@@ -169,7 +174,7 @@ function getActiveGuide(
 ): ActiveGuide | null {
   if (!character) return null;
 
-  if (language === 'ur' && layout === 'phonetic') {
+  if (language === 'ur') {
     const base = Object.entries(URDU_BASE).find(([, value]) => value === character);
     if (base) return { code: base[0], requiresShift: false };
     const shifted = Object.entries(URDU_SHIFT).find(([, value]) => value === character);
@@ -282,7 +287,9 @@ export function KeyboardVisualizer({
   language = 'en',
   showHands = false,
 }: KeyboardVisualizerProps) {
-  const activeGuide = getActiveGuide(activeKey, keyboardLayout, language);
+  const isUrduPhonetic = language === 'ur';
+  const effectiveLayout: KeyboardLayout = isUrduPhonetic ? 'phonetic' : keyboardLayout;
+  const activeGuide = getActiveGuide(activeKey, effectiveLayout, language);
   const activeCode = activeGuide?.code;
   const shiftCode = activeGuide?.requiresShift && activeCode ? getShiftKeyFor(activeCode) : undefined;
   const activeFinger = activeCode ? FINGER_FOR_KEY[activeCode] : undefined;
@@ -291,8 +298,6 @@ export function KeyboardVisualizer({
     new Set([activeFinger, shiftFinger].filter((finger): finger is FingerId => Boolean(finger)))
   );
   const focusSet = new Set(focusKeys.map((key) => key.toUpperCase()));
-  const isUrduPhonetic = language === 'ur' && keyboardLayout === 'phonetic';
-
   return (
     <div className="space-y-3">
       <div
@@ -308,10 +313,9 @@ export function KeyboardVisualizer({
               style={{ paddingLeft: rowIndex === 1 ? 10 : rowIndex === 2 ? 18 : rowIndex === 3 ? 26 : 0 }}
             >
               {row.map((key) => {
-                const label = getPrintedKey(key.code, keyboardLayout);
-                const urduLegend = isUrduPhonetic
-                  ? (URDU_BASE[key.code] ?? '')
-                  : '';
+                const label = getPrintedKey(key.code, effectiveLayout);
+                const urduLegend = isUrduPhonetic ? (URDU_BASE[key.code] ?? '') : '';
+                const urduShiftLegend = isUrduPhonetic ? (URDU_SHIFT[key.code] ?? '') : '';
                 const isActive = activeCode === key.code;
                 const isShiftActive = shiftCode === key.code;
                 const isFocused =
@@ -339,7 +343,7 @@ export function KeyboardVisualizer({
                 return (
                   <div
                     key={key.code}
-                    title={`${label}${urduLegend ? ` · ${urduLegend}` : ''}${finger ? ` · ${FINGER_NAMES[finger]}` : ''}`}
+                    title={`${label}${urduLegend ? ` · ${urduLegend}` : ''}${urduShiftLegend ? ` · Shift: ${urduShiftLegend}` : ''}${finger ? ` · ${FINGER_NAMES[finger]}` : ''}`}
                     aria-label={`${label}${urduLegend ? ` Urdu ${urduLegend}` : ''}`}
                     className={`relative flex h-12 ${width} flex-col justify-between rounded-lg border p-1.5 text-xs font-semibold transition-all duration-150 ${activeClass}`}
                   >
@@ -351,6 +355,11 @@ export function KeyboardVisualizer({
                         </span>
                       )}
                     </div>
+                    {urduShiftLegend && (
+                      <span className="text-end font-sans text-[9px] leading-none text-amber-700 dark:text-amber-300">
+                        ⇧ {urduShiftLegend}
+                      </span>
+                    )}
                     {key.width === 'space' ? (
                       <span className="text-center text-[10px]">Space</span>
                     ) : (
