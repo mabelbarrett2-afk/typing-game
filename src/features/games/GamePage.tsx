@@ -130,6 +130,7 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
     progressSteps: 0,
     rhythmPhase: 0,
     burstToken: 0,
+    shotToken: 0,
   });
 
   // Sync body dataset state for testing and accessibility
