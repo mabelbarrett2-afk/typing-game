@@ -288,7 +288,7 @@ export function LanguageSettingsPage() {
               <option value="qwerty">QWERTY (International Standard)</option>
               <option value="azerty">AZERTY</option>
               <option value="qwertz">QWERTZ</option>
-              <option value="phonetic">Urdu Phonetic (CRULP v1.1)</option>
+              <option value="phonetic">Urdu Phonetic (CRULP v1.2)</option>
             </select>
           </div>
         </div>
