@@ -279,7 +279,8 @@ export function LanguageSettingsPage() {
             </label>
             <select
               id="settings-kbd-layout"
-              value={settings.keyboardLayout}
+              value={settings.contentLanguage === 'ur' ? 'phonetic' : settings.keyboardLayout}
+              disabled={settings.contentLanguage === 'ur'}
               onChange={(e) =>
                 updateSettings({ keyboardLayout: e.target.value as KeyboardLayout })
               }
