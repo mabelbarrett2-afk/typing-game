@@ -441,7 +441,7 @@ export function LessonsLibraryPage() {
 export function LessonOverviewPage() {
   const { lessonId } = useParams();
   const navigate = useNavigate();
-  const { lessonProgress, recordLessonProgress, recordTypingSession } = useApp();
+  const { settings, lessonProgress, recordLessonProgress, recordTypingSession } = useApp();
 
   const lesson = getLessonById(lessonId);
   const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null);
@@ -614,7 +614,7 @@ export function LessonOverviewPage() {
             </div>
           )}
 
-          <KeyboardVisualizer focusKeys={lesson.focusKeys} activeKey={activeKey} />
+          <KeyboardVisualizer focusKeys={lesson.focusKeys} activeKey={activeKey} keyboardLayout={settings.keyboardLayout} language={settings.contentLanguage} showHands />
         </div>
       ) : (
         <div className="space-y-6">
@@ -638,7 +638,7 @@ export function LessonOverviewPage() {
               )}
             </div>
 
-            <KeyboardVisualizer focusKeys={lesson.focusKeys} />
+            <KeyboardVisualizer focusKeys={lesson.focusKeys} keyboardLayout={settings.keyboardLayout} language={settings.contentLanguage} showHands />
 
             <div className="space-y-3">
               <h2 className="text-base font-bold text-[#101B3D] dark:text-white">
