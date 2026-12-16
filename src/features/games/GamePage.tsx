@@ -93,8 +93,9 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
   }
   if (gameId === 'space-shooter') {
     return [
-      { id: 'ss-1', word: pickWord(wordPool), x: -2.5, y: 1.3, z: -14, kind: 'enemy', locked: true },
-      { id: 'ss-2', word: pickWord(GAME_WORD_BANKS.medium), x: 2.3, y: 1.5, z: -20, kind: 'enemy' },
+      { id: 'ss-1', word: pickWord(wordPool), x: -3.2, y: 1.4, z: -14, kind: 'enemy', locked: true },
+      { id: 'ss-2', word: pickWord(GAME_WORD_BANKS.easy), x: 0, y: 2.4, z: -21, kind: 'enemy' },
+      { id: 'ss-3', word: pickWord(GAME_WORD_BANKS.medium), x: 3.2, y: 1.5, z: -27, kind: 'enemy' },
     ];
   }
   if (gameId === 'subway-runner') {
@@ -387,7 +388,11 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
       }
 
       if (gameId === 'falling-words' || gameId === 'space-shooter') {
-        const speed = gameId === 'falling-words' ? 0.28 : 0.32;
+        const shooterWave = Math.floor(st.progressSteps / 5);
+        const speed =
+          gameId === 'falling-words'
+            ? 0.28
+            : 0.24 + Math.min(0.14, shooterWave * 0.035);
         const limitZ = gameId === 'falling-words' ? 2.4 : 2.2;
         const kept: LiveGameState['entities'] = [];
         for (const ent of st.entities) {
@@ -406,18 +411,39 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
           }
           kept.push({ ...ent, z: nextZ });
         }
-        const desired = gameId === 'falling-words' ? 3 : 2;
+        const desired =
+          gameId === 'falling-words' ? 3 : Math.min(6, 3 + Math.floor(shooterWave / 2));
         while (kept.length < desired) {
-          const pool = Math.random() < 0.5 ? GAME_WORD_BANKS.easy : GAME_WORD_BANKS.medium;
+          const pool =
+            gameId === 'space-shooter' && shooterWave >= 2
+              ? GAME_WORD_BANKS.hard
+              : Math.random() < 0.55
+                ? GAME_WORD_BANKS.easy
+                : GAME_WORD_BANKS.medium;
+          const occupiedColumns = kept.map((entity) => Math.round(entity.x * 2) / 2);
+          const possibleX = [-3.4, -1.7, 0, 1.7, 3.4].filter(
+            (x) => !occupiedColumns.includes(x)
+          );
+          const x =
+            possibleX.length > 0
+              ? possibleX[Math.floor(Math.random() * possibleX.length)]
+              : (Math.random() - 0.5) * 6.4;
           kept.push({
             id: `${gameId}-${Date.now()}-${Math.random()}`,
             word: pickWord(pool),
-            x: (Math.random() - 0.5) * 5.2,
-            y: gameId === 'falling-words' ? 2.1 : 1.3,
-            z: -22 - Math.random() * 6,
+            x,
+            y: gameId === 'falling-words' ? 2.1 : 1.15 + Math.random() * 1.8,
+            z: -22 - Math.random() * 8,
             kind: gameId === 'falling-words' ? 'orb' : 'enemy',
-            locked: kept.length === 0,
+            locked: gameId === 'falling-words' ? kept.length === 0 : false,
           });
+        }
+        if (gameId === 'space-shooter' && !kept.some((entity) => entity.locked)) {
+          const nearest = kept.reduce<LiveGameState['entities'][number] | null>(
+            (best, entity) => (!best || entity.z > best.z ? entity : best),
+            null
+          );
+          if (nearest) nearest.locked = true;
         }
         st.entities = kept;
       }
@@ -575,28 +601,90 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
   const handleTypingChange = (value: string) => {
     if (phase !== 'playing') return;
     const clean = value.trimStart();
-    setTypedInput(clean);
+    const lower = clean.toLowerCase();
+    const st = liveStateRef.current;
 
-    if (clean.length > 0) {
-      setTotalTypedChars((t) => t + 1);
+    if (gameId === 'space-shooter') {
+      const typedDelta = Math.max(0, clean.length - typedInput.length);
+      if (typedDelta > 0) setTotalTypedChars((total) => total + typedDelta);
+      setTypedInput(clean);
+
+      const enemies = st.entities.filter((entity) => entity.kind === 'enemy' && entity.word);
+      if (!clean) {
+        const nearest = enemies.reduce<LiveGameState['entities'][number] | null>(
+          (best, entity) => (!best || entity.z > best.z ? entity : best),
+          null
+        );
+        st.entities.forEach((entity) => {
+          if (entity.kind === 'enemy') entity.locked = entity.id === nearest?.id;
+        });
+        setStatusMessage(nearest ? `Target acquired: ${nearest.word}` : 'Scanning for targets...');
+        return;
+      }
+
+      const prefixTarget = enemies
+        .filter((entity) => entity.word.toLowerCase().startsWith(lower))
+        .sort((a, b) => b.z - a.z)[0];
+
+      if (!prefixTarget) {
+        setCombo(0);
+        setStatusMessage('No matching target. Press Backspace to correct or switch targets.');
+        soundService.playKey(settings.soundEffectsEnabled, false);
+        return;
+      }
+
+      st.entities.forEach((entity) => {
+        if (entity.kind === 'enemy') entity.locked = entity.id === prefixTarget.id;
+      });
+      if (typedDelta > 0) {
+        setCorrectChars((correct) => correct + typedDelta);
+        st.shotToken = (st.shotToken ?? 0) + typedDelta;
+        st.shotTargetId = prefixTarget.id;
+        soundService.playKey(settings.soundEffectsEnabled, true);
+      }
+
+      if (prefixTarget.word.toLowerCase() === lower) {
+        st.entities = st.entities.filter((entity) => entity.id !== prefixTarget.id);
+        st.progressSteps += 1;
+        setClearedCount((count) => count + 1);
+        setCombo((current) => {
+          const next = current + 1;
+          setMaxCombo((max) => Math.max(max, next));
+          setScore((scoreNow) => scoreNow + prefixTarget.word.length * 18 + next * 15);
+          return next;
+        });
+        setTypedInput('');
+        const nextTarget = st.entities
+          .filter((entity) => entity.kind === 'enemy')
+          .sort((a, b) => b.z - a.z)[0];
+        st.entities.forEach((entity) => {
+          if (entity.kind === 'enemy') entity.locked = entity.id === nextTarget?.id;
+        });
+        setStatusMessage(`DIRECT HIT! ${prefixTarget.word} destroyed`);
+        soundService.playSuccess(settings.soundEffectsEnabled);
+      } else {
+        setStatusMessage(`LOCKED: ${lower.length}/${prefixTarget.word.length} · ${prefixTarget.word}`);
+      }
+      return;
     }
 
-    const lower = clean.toLowerCase();
+    setTypedInput(clean);
+    if (clean.length > 0) {
+      setTotalTypedChars((total) => total + 1);
+    }
 
-    if (gameId === 'falling-words' || gameId === 'space-shooter') {
-      const matched = liveStateRef.current.entities.find(
-        (e) => e.word && e.word.toLowerCase() === lower
+    if (gameId === 'falling-words') {
+      const matched = st.entities.find(
+        (entity) => entity.word && entity.word.toLowerCase() === lower
       );
       if (matched) {
-        liveStateRef.current.entities = liveStateRef.current.entities.filter(
-          (e) => e.id !== matched.id
-        );
-        setCorrectChars((c) => c + matched.word.length);
-        setClearedCount((c) => c + 1);
-        setCombo((cb) => {
-          const next = cb + 1;
-          setMaxCombo((m) => Math.max(m, next));
-          setScore((s) => s + matched.word.length * 15 + next * 10);
+        st.entities = st.entities.filter((entity) => entity.id !== matched.id);
+        setCorrectChars((correct) => correct + matched.word.length);
+        setClearedCount((count) => count + 1);
+        setCombo((current) => {
+          const next = current + 1;
+          setMaxCombo((max) => Math.max(max, next));
+          setScore((scoreNow) => scoreNow + matched.word.length * 15 + next * 10);
           return next;
         });
         setTypedInput('');
@@ -604,8 +692,8 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
         soundService.playSuccess(settings.soundEffectsEnabled);
         return;
       }
-      const prefixTarget = liveStateRef.current.entities.find(
-        (e) => e.word && e.word.toLowerCase().startsWith(lower)
+      const prefixTarget = st.entities.find(
+        (entity) => entity.word && entity.word.toLowerCase().startsWith(lower)
       );
       if (prefixTarget) {
         soundService.playKey(settings.soundEffectsEnabled, true);
@@ -759,6 +847,15 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
             key={lbl.id}
             type="button"
             onClick={() => {
+              if (gameId === 'space-shooter') {
+                setTypedInput('');
+                liveStateRef.current.entities.forEach((entity) => {
+                  if (entity.kind === 'enemy') entity.locked = entity.id === lbl.id;
+                });
+                setStatusMessage(`Target acquired: ${lbl.word}`);
+                inputRef.current?.focus();
+                return;
+              }
               setTypedInput(lbl.word);
               handleTypingChange(lbl.word);
             }}
@@ -952,6 +1049,17 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
 
           {/* Typing Console */}
           <div className="pointer-events-auto w-full max-w-xl rounded-2xl bg-[#172344]/95 border border-[#3B4569] p-4 shadow-2xl space-y-2.5">
+            {gameId === 'space-shooter' && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#26C6DA]">Type to defend the galaxy</p>
+                  <p className="text-xs text-[#A4AAC7]">Every correct letter fires a laser · Finish the word to destroy the ship</p>
+                </div>
+                <span className="rounded-lg border border-[#26C6DA]/40 bg-[#0B1228] px-3 py-1.5 text-xs font-bold text-[#FFB547]">
+                  WAVE {Math.floor(clearedCount / 5) + 1}
+                </span>
+              </div>
+            )}
             {gameId !== 'falling-words' && gameId !== 'space-shooter' && (
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs text-[#A4AAC7]">
@@ -986,8 +1094,10 @@ function createInitialEntities(gameId: GameId): LiveGameState['entities'] {
               value={typedInput}
               onChange={(e) => handleTypingChange(e.target.value)}
               placeholder={
-                gameId === 'falling-words' || gameId === 'space-shooter'
-                  ? 'Type any target word above...'
+                gameId === 'space-shooter'
+                  ? 'Type an enemy word letter by letter to fire...'
+                  : gameId === 'falling-words'
+                    ? 'Type any target word above...'
                   : `Type "${currentPrompt}"...`
               }
               autoFocus
